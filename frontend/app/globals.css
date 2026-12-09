@@ -4,21 +4,21 @@
 /*
  * SplitSmart design tokens (Tailwind v4 reads these and makes classes:
  * bg-paper, text-ink, border-line, text-muted, bg-accent, ...).
- * The look: warm off-white paper, near-black ink for text and primary
- * buttons, hairline borders instead of shadows, and ONE accent colour
- * (orange) used sparingly for the brand and the selected/active state.
+ * Cool neutral surfaces and dark ink keep the receipt readable.
+ * Deep teal identifies primary actions and selected items.
  */
 @theme {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --color-paper: #f7f6f3; /* page background */
-  --color-ink: #1c1b19; /* text + primary buttons */
-  --color-muted: #78736d; /* secondary text */
-  --color-faint: #a9a49d; /* hints, placeholders */
-  --color-line: #e8e5e0; /* hairline borders */
-  --color-wash: #f1efeb; /* subtle fills (chips, inactive tracks) */
-  --color-accent: #ea580c; /* the one brand colour */
-  --color-accent-soft: #fff1e8;
+  --color-paper: #f4f2fc;
+  --color-ink: #172b2a;
+  --color-muted: #4c6360;
+  --color-faint: #5b706d;
+  --color-line: #d4e0dd;
+  --color-wash: #e9f0ee;
+  --color-accent: #07675f;
+  --color-accent-hover: #05564f;
+  --color-accent-soft: #e2f1ed;
 }
 
 /* Reusable building blocks, so every card / input looks identical. */
@@ -26,7 +26,7 @@
   @apply rounded-2xl border border-line bg-white;
 }
 @utility field {
-  @apply w-full rounded-xl border border-line bg-white px-3.5 py-3 text-ink outline-none transition placeholder:text-faint focus:border-ink focus:ring-4 focus:ring-ink/5;
+  @apply w-full rounded-xl border border-line bg-white px-3.5 py-3 text-ink outline-none transition placeholder:text-faint focus:border-accent focus:ring-4 focus:ring-accent/15;
 }
 @utility eyebrow {
   @apply text-[11px] font-semibold tracking-[0.14em] text-muted uppercase;

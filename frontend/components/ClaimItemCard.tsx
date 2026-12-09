@@ -29,16 +29,17 @@ export function ClaimItemCard({
         onClick={onToggle}
         disabled={disabled}
         aria-pressed={mine}
-        className={`flex w-full items-center gap-3.5 rounded-2xl border bg-white px-4 py-3.5 text-left transition-colors ${
-          mine ? "border-ink shadow-[0_0_0_1px_var(--color-ink)]" : "border-line hover:border-faint"
+        className={`flex w-full items-center gap-3.5 rounded-2xl border px-4 py-3.5 text-left transition-colors ${
+          mine ? "border-accent bg-accent-soft" : "border-line bg-white hover:border-faint"
         }`}
       >
-        <motion.span
-          animate={{ backgroundColor: mine ? "#1c1b19" : "#ffffff", borderColor: mine ? "#1c1b19" : "#d6d2cc" }}
-          className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px]"
+        <span
+          className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors ${
+            mine ? "border-accent bg-accent" : "border-faint bg-white"
+          }`}
         >
           {mine && <Icon name="check" className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />}
-        </motion.span>
+        </span>
 
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{item.name}</span>

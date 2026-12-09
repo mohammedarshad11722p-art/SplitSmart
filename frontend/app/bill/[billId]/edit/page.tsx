@@ -75,6 +75,7 @@ export default function EditBillPage() {
 
   return (
     <PageShell
+      wide
       bottomBar={
         <div className="flex items-center gap-3">
           <div className="flex-1">
@@ -97,12 +98,12 @@ export default function EditBillPage() {
               const name = e.target.value.trim() || null;
               if (name !== bill.restaurantName) mutate(() => api.updateBill(bill.id, hostToken, { restaurantName: name })).catch(() => {});
             }}
-            className="w-full bg-transparent text-[28px] font-semibold tracking-tight outline-none placeholder:text-line"
+            className="w-full bg-transparent text-[28px] font-semibold tracking-tight outline-none placeholder:text-faint focus-visible:ring-2 focus-visible:ring-accent/30"
           />
           <p className="mt-0.5 text-sm text-muted">Check the items, then start the split.</p>
         </div>
         {bill.imageUrl && (
-          <button onClick={() => setShowPhoto(true)} className="shrink-0 overflow-hidden rounded-xl border border-line bg-white">
+          <button onClick={() => setShowPhoto(true)} aria-label="View receipt photo" className="shrink-0 overflow-hidden rounded-xl border border-line bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={bill.imageUrl} alt="Bill photo" className="h-14 w-14 object-cover" />
           </button>
@@ -130,58 +131,65 @@ export default function EditBillPage() {
         )}
       </div>
 
-      {/* Items */}
-      <h2 className="eyebrow mt-8 mb-3">Items ({bill.items.length})</h2>
-      <ul className="card divide-y divide-line overflow-hidden">
-        <AnimatePresence initial={false}>
-          {bill.items.map((item) => (
-            <ItemEditor
-              key={item.id}
-              item={item}
-              onSave={(d: ItemDraft) => mutate(() => api.updateItem(bill.id, item.id, hostToken, d))}
-              onDelete={() => mutate(() => api.deleteItem(bill.id, item.id, hostToken))}
+      <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:items-start">
+        <section>
+          {/* Items */}
+          <h2 className="eyebrow mb-3">Items ({bill.items.length})</h2>
+          {bill.items.length > 0 && (
+            <ul className="card divide-y divide-line overflow-hidden">
+              <AnimatePresence initial={false}>
+                {bill.items.map((item) => (
+                  <ItemEditor
+                    key={item.id}
+                    item={item}
+                    onSave={(d: ItemDraft) => mutate(() => api.updateItem(bill.id, item.id, hostToken, d))}
+                    onDelete={() => mutate(() => api.deleteItem(bill.id, item.id, hostToken))}
+                  />
+                ))}
+              </AnimatePresence>
+            </ul>
+          )}
+          {adding ? (
+            <AddItemForm
+              onCancel={() => setAdding(false)}
+              onAdd={async (d) => {
+                await mutate(() => api.addItem(bill.id, hostToken, d));
+                setAdding(false);
+              }}
             />
-          ))}
-        </AnimatePresence>
-      </ul>
-      {adding ? (
-        <AddItemForm
-          onCancel={() => setAdding(false)}
-          onAdd={async (d) => {
-            await mutate(() => api.addItem(bill.id, hostToken, d));
-            setAdding(false);
-          }}
-        />
-      ) : (
-        <button
-          onClick={() => setAdding(true)}
-          className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-faint/70 py-3 text-sm font-medium text-muted transition-colors hover:border-ink hover:text-ink"
-        >
-          + Add item
-        </button>
-      )}
-
-      {/* Charges */}
-      <h2 className="eyebrow mt-10 mb-3">Charges</h2>
-      <div className="card space-y-2.5 p-4">
-        {printedTotals && <ChargeRow label="Subtotal (as printed)" value={bill.subtotal} onChange={(p) => updateCharge("subtotal", p)} />}
-        <ChargeRow label="Tax (GST etc.)" value={bill.tax} onChange={(p) => updateCharge("tax", p)} />
-        <ChargeRow label="Service charge" value={bill.serviceCharge} onChange={(p) => updateCharge("serviceCharge", p)} />
-        <ChargeRow label="Discount" value={bill.discount} onChange={(p) => updateCharge("discount", p)} />
-        {printedTotals ? (
-          <ChargeRow label="Grand total (as printed)" value={bill.grandTotal} onChange={(p) => updateCharge("grandTotal", p)} bold />
-        ) : (
-          <div className="flex items-center justify-between border-t border-line pt-3 font-semibold">
-            <span>Grand total</span>
-            <span className="tabular-nums">{formatINR(bill.grandTotal)}</span>
+          ) : (
+            <button
+              onClick={() => setAdding(true)}
+              className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-faint/70 py-3 text-sm font-medium text-muted transition-colors hover:border-ink hover:text-ink"
+            >
+              + Add item
+            </button>
+          )}
+        </section>
+        <section>
+          {/* Charges */}
+          <h2 className="eyebrow mb-3">Charges</h2>
+          <div className="card space-y-2.5 p-4">
+            {printedTotals && <ChargeRow label="Subtotal (as printed)" value={bill.subtotal} onChange={(p) => updateCharge("subtotal", p)} />}
+            <ChargeRow label="Tax (GST etc.)" value={bill.tax} onChange={(p) => updateCharge("tax", p)} />
+            <ChargeRow label="Service charge" value={bill.serviceCharge} onChange={(p) => updateCharge("serviceCharge", p)} />
+            <ChargeRow label="Discount" value={bill.discount} onChange={(p) => updateCharge("discount", p)} />
+            {printedTotals ? (
+              <ChargeRow label="Grand total (as printed)" value={bill.grandTotal} onChange={(p) => updateCharge("grandTotal", p)} bold />
+            ) : (
+              <div className="flex items-center justify-between border-t border-line pt-3 font-semibold">
+                <span>Grand total</span>
+                <span className="tabular-nums">{formatINR(bill.grandTotal)}</span>
+              </div>
+            )}
+            {printedTotals && !v.grandTotalMatches && (
+              <p className="text-xs leading-relaxed text-muted">
+                Charges add up to {formatINR(v.computedGrandTotal)}; the printed total differs by {formatINR(Math.abs(v.grandTotalDiff))}{" "}
+                (usually a round-off). It&apos;s shared fairly in the split.
+              </p>
+            )}
           </div>
-        )}
-        {printedTotals && !v.grandTotalMatches && (
-          <p className="text-xs leading-relaxed text-muted">
-            Charges add up to {formatINR(v.computedGrandTotal)}; the printed total differs by {formatINR(Math.abs(v.grandTotalDiff))}{" "}
-            (usually a round-off). It&apos;s shared fairly in the split.
-          </p>
-        )}
+        </section>
       </div>
 
       <Sheet open={showPhoto} onClose={() => setShowPhoto(false)} title="Bill photo">

@@ -6,7 +6,7 @@ import { Spinner } from "./Spinner";
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const styles: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-ink/90",
+  primary: "bg-accent text-white hover:bg-accent-hover",
   secondary: "border border-line bg-white text-ink hover:bg-wash",
   ghost: "bg-transparent text-muted hover:bg-wash hover:text-ink",
   danger: "bg-red-50 text-red-700 hover:bg-red-100",
@@ -23,7 +23,7 @@ export function Button({ variant = "primary", loading, full, className = "", dis
     <motion.button
       whileTap={{ scale: disabled || loading ? 1 : 0.98 }}
       disabled={disabled || loading}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold transition-colors disabled:opacity-40 ${
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40 ${
         styles[variant]
       } ${full ? "w-full" : ""} ${className}`}
       {...rest}

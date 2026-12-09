@@ -19,20 +19,24 @@ const envSchema = z
     CLOUDINARY_API_SECRET: z.string().optional(),
 
     // ── AI bill parsing (step 3) ──
-    // "claude" = real AI. "mock" = fixed sample bill, no API key or internet
+    // "claude" and "gemini" read receipts. "mock" = fixed sample bill, no API key or internet
     // needed. Great for tests and as a backup if the venue Wi-Fi dies.
-    AI_PROVIDER: z.enum(["claude", "mock"]).default("claude"),
+    AI_PROVIDER: z.enum(["claude", "gemini", "mock"]).default("claude"),
     ANTHROPIC_API_KEY: z.string().optional(),
+    GEMINI_API_KEY: z.string().trim().optional(),
+    GEMINI_MODEL: z.string().trim().min(1).default("gemini-3.8-flash"),
     AI_MODEL: z.string().default("claude-opus-5-5"),
   })
   .superRefine((e, ctx) => {
-    if (e.AI_PROVIDER === "claude") {
-      if (!e.ANTHROPIC_API_KEY) {
-        ctx.addIssue({ code: "custom", path: ["ANTHROPIC_API_KEY"], message: "Required when AI_PROVIDER=claude" });
-      }
-      // Claude reads the bill photo from its Cloudinary URL, so Cloudinary is required.
+    if (e.AI_PROVIDER === "claude" && !e.ANTHROPIC_API_KEY) {
+      ctx.addIssue({ code: "custom", path: ["ANTHROPIC_API_KEY"], message: "Required when AI_PROVIDER=claude" });
+    }
+    if (e.AI_PROVIDER === "gemini" && !e.GEMINI_API_KEY) {
+      ctx.addIssue({ code: "custom", path: ["GEMINI_API_KEY"], message: "Required when AI_PROVIDER=gemini" });
+    }
+    if (e.AI_PROVIDER !== "mock") {
       for (const key of ["CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"] as const) {
-        if (!e[key]) ctx.addIssue({ code: "custom", path: [key], message: "Required when AI_PROVIDER=claude" });
+        if (!e[key]) ctx.addIssue({ code: "custom", path: [key], message: `Required when AI_PROVIDER=${e.AI_PROVIDER}` });
       }
     }
     // Catch the classic deploy mistake: forgetting to point FRONTEND_URL at the
